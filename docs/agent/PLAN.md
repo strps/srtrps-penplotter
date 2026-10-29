@@ -57,7 +57,7 @@ Notes:
 - clipper2-ts 2.0.1: check the actual export names (Clipper.inflatePaths, Clipper.union/intersect, ClipType/FillRule/JoinType/EndType, PathsD vs Paths64) in node_modules before writing clip.ts; prefer the D (double) API with a precision of 3 decimals (mm).
 - Old `draw(v)` signatures are assignable to `(v, ctx) => Drawing`, so hex_grid needs no change.
 
-## Phase 02 — Topographic drift and spaced flow field   [status: in-progress]
+## Phase 02 — Topographic drift and spaced flow field   [status: done]
 Deliverable: sketches `topo` (#1) and `flow` (#2) with README articles, registered.
 Files: sketches/theatre/src/art/topo/index.ts, src/art/topo/README.md, src/art/flow/index.ts, src/art/flow/README.md, src/sketches.ts
 Depends on: 01
@@ -66,7 +66,7 @@ Notes:
 - topo: noise via tools/noise sampled with `sampleGrid` (grid resolution prop, default ~ 1.5-2 mm per cell), z/time prop feeds the 3rd noise dimension for breathing; levels/count prop; `contourLines` + `simplifyLines`; every Nth level (prop) doubled with tools/clip `offset` (small delta, e.g. 0.4 mm). Clip rings to the drawing area.
 - flow: Poisson start points (tools/voronoi `poissonPoints`), angle = noise * TAU * turbulence; step integrate both directions; stop at area edge, max length, or when a sample is closer than `separation` to another line's points. Use a uniform grid hash or flatbush for the proximity test; note flatbush must be rebuilt (it is static), so a grid hash is likely faster - decide and record in STATE.md. Skip lines shorter than a min length; simplify.
 
-## Phase 03 — Voronoi stained glass and concentric cells   [status: pending]
+## Phase 03 — Voronoi stained glass and concentric cells   [status: in-progress]
 Deliverable: sketches `stained_glass` (#3) and `concentric` (#4) with README articles, registered.
 Files: sketches/theatre/src/art/stained_glass/index.ts, src/art/stained_glass/README.md, src/art/concentric/index.ts, src/art/concentric/README.md, src/sketches.ts, (maybe) src/tools/voronoi.ts, src/tools/clip.ts
 Depends on: 01
@@ -81,7 +81,7 @@ Files: sketches/theatre/src/art/circle_pack/index.ts, src/art/circle_pack/README
 Depends on: 01
 Done when: pnpm -C sketches/theatre typecheck && pnpm -C sketches/theatre build passes, and `pnpm -C sketches/theatre smoke` lists `circle_pack` and `voronoi_isolines` with N > 0 lines and median <= 50 ms (both with audio null and synthetic audio); both READMEs are 400-900 words and contain the four required H2 headings.
 Notes:
-- circle_pack: seeded candidate centres; deterministic growth simulated in discrete steps up to the `growth` prop (0-1 of max steps) so scrubbing is deterministic: each circle grows until touching a neighbour or the area edge (flatbush over circles, or grid hash). Fill per circle: `spiral` (Archimedean, pitch from noise) or `hatch` (lines clipped to the circle - a circle is convex, so polygonise it and use hatch()); fill style prop.
+- circle_pack: seeded candidate centres; deterministic growth simulated in discrete steps up to the `growth` prop (0-1 of max steps) so scrubbing is deterministic: each circle grows until touching a neighbour or the area edge (MUST use flatbush: centres are fixed, so build one static index over the centres and query neighbours within the current max radius — the user wants every installed package used, and flow chose a grid hash). Fill per circle: `spiral` (Archimedean, pitch from noise) or `hatch` (lines clipped to the circle - a circle is convex, so polygonise it and use hatch()); fill style prop.
 - voronoi_isolines: seeds via poissonPoints; field at each grid node = distance to nearest seed (`Delaunay.find` with the previous result as the start hint, walk the grid row-wise for speed) + noise * amount; contourLines + simplifyLines. When `ctx.audio` is present, nudge seeds by `audio.bass/mid` times a `react` prop along a seeded direction; audio null -> unchanged.
 
 ## Phase 05 — 3D projection tool, Delaunay landscape and noise sphere   [status: pending]
