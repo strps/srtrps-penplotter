@@ -12,18 +12,49 @@ theatre/
     │   ├── hatching.ts    # hatch / cross-hatch for convex polygons
     │   ├── paper.ts       # page sizes, margins, drawing area (mm)
     │   ├── random.ts      # seeded PRNG: rng(seed) → () => [0, 1)
-    │   ├── sketch.ts      # Sketch / Drawing types
+    │   ├── noise.ts       # seeded simplex noise2/noise3, fbm, sampleGrid
+    │   ├── clip.ts        # clipper2: offset, union, intersect, clipLines, hatchPolygon (any polygon)
+    │   ├── voronoi.ts     # poissonPoints (variable density) and voronoiCells
+    │   ├── lines.ts       # simplifyLines, contourLines (d3-contour rings in mm)
+    │   ├── projection.ts  # gl-matrix camera, project, fitToArea, hiddenLineRender
+    │   ├── audio.ts       # Web Audio engine (mic / file) and the AudioFrame type
+    │   ├── sketch.ts      # Sketch / Drawing / DrawContext types
     │   ├── render.ts      # canvas preview
     │   ├── optimize.ts    # join lines + order them for less pen-up travel (export only)
     │   ├── svg.ts         # plotter SVG + download
     │   ├── converter.ts   # client for the svg2gcode API
     │   └── theatre.ts     # Theatre.js project
-    ├── art/            # one folder per sketch
-    │   └── hex_grid/
+    ├── art/            # one folder per sketch: index.ts + README.md article
+    │   ├── hex_grid/ topo/ flow/ stained_glass/ concentric/ circle_pack/
+    │   └── voronoi_isolines/ delaunay_landscape/ noise_sphere/ pulse_rings/
+    │       noise_islands/ sound_terrain/ spectrum_voronoi/
+    ├── smoke.ts        # headless test of every sketch (pnpm smoke)
     └── sketches.ts     # registry: add new sketches here
 ```
 
 Same rule as `vsketch/`: if two sketches need it, it goes in `tools/`.
+
+## Sketches
+
+Each sketch has an article (how it works, parameters, plotting notes, variations).
+
+- Hex grid (`src/art/hex_grid`, the reference sketch, no article): hexagonal tiles with hidden-line removal.
+- [Topographic drift](src/art/topo/README.md): breathing noise contour lines, every Nth level doubled.
+- [Spaced flow field](src/art/flow/README.md): noise-driven streamlines that keep their distance.
+- [Voronoi stained glass](src/art/stained_glass/README.md): leaded Voronoi cells, each hatched by local noise.
+- [Concentric cells](src/art/concentric/README.md): every Voronoi cell filled with shrinking outlines.
+- [Circle packing growth](src/art/circle_pack/README.md): circles grow until they touch, filled with spirals or hatching.
+- [Voronoi distance isolines](src/art/voronoi_isolines/README.md): contours of the distance to the nearest seed.
+- [Delaunay landscape](src/art/delaunay_landscape/README.md): a lit triangulated terrain with hidden lines.
+- [Noise sphere](src/art/noise_sphere/README.md): a noise-displaced sphere or torus as a hidden-line mesh.
+- [Pulse rings](src/art/pulse_rings/README.md): merging rings spawned by bass onsets (or a clock).
+- [Noise islands](src/art/noise_islands/README.md): contour terraces extruded into stacked islands.
+- [Sound terrain](src/art/sound_terrain/README.md): spectrum history as a ridge-line landscape.
+- [Spectrum Voronoi](src/art/spectrum_voronoi/README.md): cell density and hatching follow the spectrum.
+
+Check them all headlessly with `pnpm smoke`: it draws every registered sketch with and
+without synthetic audio, and fails on empty output, non-finite or out-of-page points,
+non-deterministic drawing, or a median draw time over 100 ms (it prints the times).
 
 ## Setup and run
 
@@ -60,8 +91,8 @@ it is loaded automatically when it exists.
 ## New sketch
 
 1. Create `src/art/my_sketch/index.ts` exporting `defineSketch({ id, title, props, draw })`.
-   `props` are Theatre.js props (`types.number`, `types.compound`, …); `draw(values)`
-   returns `{ width, height, lines }` in mm.
+   `props` are Theatre.js props (`types.number`, `types.compound`, …); `draw(values, ctx)`
+   (`ctx.audio` is an `AudioFrame` or `null`) returns `{ width, height, lines }` in mm.
 2. Add it to `SKETCHES` in `src/sketches.ts`; a picker appears when there's more than one.
 
 Keep `draw` fast (it runs every animation frame): hide lines with `subtract()` against
@@ -72,8 +103,8 @@ every frame. Add a `seed` prop and use `rng(seed)` from `tools/random.ts`.
 
 ## Libraries
 
-Drawing is done by hand in `tools/`. These libraries are installed for building new
-sketches; all of them return plain numbers that convert directly to `Pt[][]`.
+Drawing is done by hand in `tools/`, wrapping these libraries; all of them return plain
+numbers that convert directly to `Pt[][]`.
 
 | Package | Use it for |
 |---|---|
@@ -82,9 +113,9 @@ sketches; all of them return plain numbers that convert directly to `Pt[][]`.
 | [`d3-delaunay`](https://github.com/d3/d3-delaunay) | Voronoi and Delaunay. Voronoi cells are convex, so `hatch()` and `occluder()` work on them directly. |
 | [`poisson-disk-sampling`](https://github.com/kchapelier/poisson-disk-sampling) | Evenly spaced random points, fixed or variable density. Pass `rng(seed)` as the second argument. |
 | [`clipper2-ts`](https://github.com/countertype/clipper2-ts) | Booleans and offsetting for any polygon, including concave shapes and holes: concentric fills, outlines, clipping hatching to non-convex shapes. Slower than the convex tools, so watch `ms` in the toolbar. |
-| [`flatbush`](https://github.com/mourner/flatbush) | Spatial index for fast neighbour and overlap queries, e.g. keeping flow-field lines apart. |
+| [`flatbush`](https://github.com/mourner/flatbush) | Static spatial index for neighbour and overlap queries: `circle_pack` (neighbour radii) and `hiddenLineRender` in `tools/projection.ts` (candidate occluders). `flow` uses a plain grid hash instead, because its index changes as lines grow and flatbush can't be updated. |
 | [`simplify-js`](https://github.com/mourner/simplify-js) | Remove redundant points from dense lines (noise, contours) before export. |
-| [`gl-matrix`](https://github.com/toji/gl-matrix) | 3D transforms and projection for wireframes; pair with `subtract()` for hidden lines. |
+| [`gl-matrix`](https://github.com/toji/gl-matrix) | 3D camera and projection in `tools/projection.ts`, with hidden lines via `subtract()`. |
 
 What was left out, and why:
 - `seedrandom`, `alea`: no release since 2019 and 2021, so `tools/random.ts` covers seeding in about 30 lines instead.
@@ -95,16 +126,23 @@ What was left out, and why:
 
 ## Sound
 
-No package is needed: the browser's Web Audio API reads the microphone or an audio
-file. An `AnalyserNode` gives the spectrum (`getByteFrequencyData`) and the waveform
-(`getFloatTimeDomainData`) every frame, which can be averaged into levels such as
-bass, mid and treble (0–1). Two pieces aren't built yet:
+Sketches get audio through `draw(values, ctx)`: `ctx.audio` is an `AudioFrame` while
+sound is running and `null` otherwise, so every sketch keeps a static fallback and stays a
+pure function of its inputs. No package is needed; `tools/audio.ts` uses the Web Audio API.
 
-- `App.tsx` redraws only when a Theatre value changes. A sound-reactive sketch also needs
-  a redraw on every animation frame while audio is running.
-- `draw(values)` takes only Theatre values. Audio levels would be a second argument,
-  e.g. `draw(values, { audio })`, so sketches stay pure functions of their inputs.
+- Start it from the toolbar: **Mic** (asks for permission; not played back, to avoid
+  feedback), **Audio file** (picks a file, loops it and plays it through the speakers),
+  **Stop** (releases the mic and returns to the Theatre.js-only path). A refused
+  permission shows in the status text.
+- While audio runs, `App.tsx` redraws on every animation frame with the latest Theatre
+  values; when stopped, it redraws only when a value changes.
+- `AudioFrame` fields: `time` (s), `level`, `bass`, `mid`, `treble` (0-1, smoothed),
+  `spectrum` (64 log-spaced bands, 0-1), `waveform` (-1..1), `history` (past spectra,
+  newest first, up to 64 rows) and `onsets` (times in s of recent bass hits, newest last,
+  up to 32).
+- `syntheticAudio(t)` makes a deterministic fake frame; `pnpm smoke` uses it.
 
 Live audio can't be replayed exactly, so to plot a frame use **Save SVG** while it's
-running. Consider [`meyda`](https://github.com/meyda/meyda) only if you need features like
-spectral centroid, chroma or loudness; its last release was April 2024.
+running. The live path (mic, file, rAF loop) has only been checked by typecheck and build,
+not in a browser. Consider [`meyda`](https://github.com/meyda/meyda) only if you need
+features like spectral centroid, chroma or loudness; its last release was April 2024.

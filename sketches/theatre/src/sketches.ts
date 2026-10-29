@@ -10,7 +10,8 @@ import voronoiIsolines from './art/voronoi_isolines'
 import pulseRings from './art/pulse_rings'
 import noiseIslands from './art/noise_islands'
 import soundTerrain from './art/sound_terrain'
+import spectrumVoronoi from './art/spectrum_voronoi'
 import type { Sketch } from './tools/sketch'
 
 // each sketch has its own props type
-export const SKETCHES: Sketch<any>[] = [hexGrid, topo, flow, stainedGlass, concentric, circlePack, voronoiIsolines, delaunayLandscape, noiseSphere, pulseRings, noiseIslands, soundTerrain]
+export const SKETCHES: Sketch<any>[] = [hexGrid, topo, flow, stainedGlass, concentric, circlePack, voronoiIsolines, delaunayLandscape, noiseSphere, pulseRings, noiseIslands, soundTerrain, spectrumVoronoi]

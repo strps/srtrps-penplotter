@@ -1,6 +1,6 @@
 # STATE: srtrps-penplotter        (working memory of the active plan, rewritten each phase, max 40 lines)
 Plan: 2026-10-29-twelve-artworks
-Last phase: 07
+Last phase: 08
 ADRs: docs/adr/README.md (long-lived decisions; read the index, open an ADR only when your phase touches it)
 
 ## Decisions (this plan)
@@ -25,16 +25,15 @@ ADRs: docs/adr/README.md (long-lived decisions; read the index, open an ADR only
 - poissonPoints(area,minDist,maxDist,densityFn|undefined,rand) (densityFn 0..1, 1=densest; maxDist defaults to minDist), voronoiCells(points,area) (cell i = point i, [] if none): src/tools/voronoi.ts
 - simplifyLines(lines,tol), contourLines(grid,w,h,thresholds,toPage): src/tools/lines.ts
 - camera({yaw,pitch,roll,distance,fov,ortho?}) -> {view,viewProj} (y-up world, +x right); project(cam,[x,y,z]) -> {pt (y down, unscaled), depth}; fitToArea(pts,area,ref?,fill?); isFrontFacing(a,b,c) (true for CCW-from-outside after project); hiddenLineRender(pagePts, faces[[i,j,k]], depthPerFace, {edge?(a,b), fill?(face)->Seg[]}) -> Pt[][]: src/tools/projection.ts. clipLinesOutside(lines,polys) (difference, non-zero) added to src/tools/clip.ts; islands/terrain frame via fitToArea([[0,0],[1,0]],area,ref) to recover scale+offset
-- Sketch pattern to copy: src/art/stained_glass/index.ts (page + seed + compounds; pulse_rings/voronoi_isolines show ctx.audio use; noise_sphere/delaunay_landscape show 3D; README: 4 H2s, 400-900 words)
+
+- spectrum_voronoi: regions (vertical or radial) each get one level (mean of spectrum slice, or noise2 over `time`); poissonPoints density = level, capped by maxPoints; cells shrunk toward seed for `lead`, hatched with spacingForTone (twelve-artworks/08)
 
 ## Open issues
 - clipper2 clipLines ~0.3 ms/ring: batch, or cheap rect clip for rectangles
-- smoke timings are noisy (topo median 25-36 ms); keep new sketches well under 50 ms (delaunay_landscape ~9 ms, noise_sphere ~5 ms, noise_islands ~21-24 ms, sound_terrain ~2-4 ms, stained_glass ~8 ms, concentric ~18 ms, circle_pack ~6 ms, voronoi_isolines ~20-28 ms, pulse_rings ~5 ms)
+- smoke timings are noisy (topo median 25-36 ms); keep new sketches well under 50 ms (delaunay_landscape ~9 ms, noise_sphere ~5 ms, noise_islands ~21-24 ms, sound_terrain ~2-4 ms, stained_glass ~8 ms, spectrum_voronoi ~4 ms, concentric ~18 ms, circle_pack ~6 ms, voronoi_isolines ~20-28 ms, pulse_rings ~5 ms)
 - Live audio (mic/file, toolbar, rAF loop) is untested in a browser: needs manual check
 
 ## Blocked
 - none
-
-## Changes this phase (only when phases are not committed)
 ## Suggested for CLAUDE.md
 - `pnpm -C sketches/theatre smoke` draws every registered sketch headlessly (determinism, bounds, timing)
