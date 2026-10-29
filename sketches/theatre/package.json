@@ -12,11 +12,22 @@
   "dependencies": {
     "@theatre/core": "0.7.2",
     "@theatre/studio": "0.7.2",
+    "clipper2-ts": "2.0.1",
+    "d3-contour": "^4.0.2",
+    "d3-delaunay": "^6.0.4",
+    "flatbush": "^4.6.2",
+    "gl-matrix": "^3.4.4",
+    "poisson-disk-sampling": "^2.3.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "simplex-noise": "^4.0.3",
+    "simplify-js": "^1.2.4"
   },
   "devDependencies": {
+    "@types/d3-contour": "^3.0.6",
+    "@types/d3-delaunay": "^6.0.4",
     "@types/node": "^24.19.2",
+    "@types/poisson-disk-sampling": "^2.2.4",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.2.0",
