@@ -1,0 +1,102 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { SKETCHES } from './sketches'
+import { CONVERTER_URL, sendToConverter } from './tools/converter'
+import { optimize } from './tools/optimize'
+import { render } from './tools/render'
+import type { Drawing } from './tools/sketch'
+import { download, toSvg } from './tools/svg'
+import { project } from './tools/theatre'
+
+export default function App() {
+  const [sketchId, setSketchId] = useState(SKETCHES[0].id)
+  const sketch = SKETCHES.find((s) => s.id === sketchId)!
+  const sheet = useMemo(() => project.sheet(sketch.title), [sketch])
+
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const drawingRef = useRef<Drawing | null>(null)
+  const [stats, setStats] = useState({ lines: 0, ms: 0 })
+  const [playing, setPlaying] = useState(false)
+  const [status, setStatus] = useState<{ text: string; error?: boolean } | null>(null)
+
+  // redraw whenever any prop changes: scrubbing, playback or editing in the studio
+  useEffect(() => {
+    const obj = sheet.object('Params', sketch.props, { reconfigure: true })
+    let frame = 0
+    const unsubscribe = obj.onValuesChange((values) => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const t0 = performance.now()
+        const drawing = sketch.draw(values)
+        const ms = performance.now() - t0
+        drawingRef.current = drawing
+        if (canvasRef.current) render(canvasRef.current, drawing)
+        setStats({ lines: drawing.lines.length, ms })
+      })
+    })
+    return () => {
+      unsubscribe()
+      cancelAnimationFrame(frame)
+    }
+  }, [sheet, sketch])
+
+  useEffect(() => {
+    const canvas = canvasRef.current!
+    const observer = new ResizeObserver(() => drawingRef.current && render(canvas, drawingRef.current))
+    observer.observe(canvas)
+    return () => observer.disconnect()
+  }, [])
+
+  const togglePlay = () => {
+    if (playing) sheet.sequence.pause()
+    else void sheet.sequence.play({ iterationCount: Infinity })
+    setPlaying(!playing)
+  }
+
+  const exportFrame = () => {
+    const drawing = drawingRef.current!
+    const name = `${sketch.id}_t${sheet.sequence.position.toFixed(2)}`
+    return { name, svg: toSvg(optimize(drawing)) }
+  }
+
+  const saveSvg = () => {
+    const { name, svg } = exportFrame()
+    download(`${name}.svg`, svg, 'image/svg+xml')
+  }
+
+  const sendGcode = async () => {
+    const { name, svg } = exportFrame()
+    setStatus({ text: 'Converting…' })
+    try {
+      const gcode = await sendToConverter(svg, `${name}.svg`)
+      download(`${name}.gcode`, gcode)
+      setStatus({ text: 'G-code saved' })
+    } catch (e) {
+      const reason = e instanceof TypeError ? `is the converter running at ${CONVERTER_URL}?` : String(e)
+      setStatus({ text: `Conversion failed: ${reason}`, error: true })
+    }
+  }
+
+  return (
+    <>
+      <canvas ref={canvasRef} />
+      <div className="toolbar">
+        {SKETCHES.length > 1 && (
+          <select value={sketchId} onChange={(e) => setSketchId(e.target.value)}>
+            {SKETCHES.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.title}
+              </option>
+            ))}
+          </select>
+        )}
+        <button onClick={togglePlay}>{playing ? 'Pause' : 'Play'}</button>
+        <button onClick={saveSvg}>Save SVG</button>
+        <button onClick={sendGcode}>Send to G-code</button>
+        <span className="stats">
+          {stats.lines} lines · {stats.ms.toFixed(1)} ms
+        </span>
+        {status && <span className={status.error ? 'error' : undefined}>{status.text}</span>}
+      </div>
+    </>
+  )
+}
