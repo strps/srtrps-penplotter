@@ -84,7 +84,7 @@ Notes:
 - circle_pack: seeded candidate centres; deterministic growth simulated in discrete steps up to the `growth` prop (0-1 of max steps) so scrubbing is deterministic: each circle grows until touching a neighbour or the area edge (MUST use flatbush: centres are fixed, so build one static index over the centres and query neighbours within the current max radius — the user wants every installed package used, and flow chose a grid hash). Fill per circle: `spiral` (Archimedean, pitch from noise) or `hatch` (lines clipped to the circle - a circle is convex, so polygonise it and use hatch()); fill style prop.
 - voronoi_isolines: seeds via poissonPoints; field at each grid node = distance to nearest seed (`Delaunay.find` with the previous result as the start hint, walk the grid row-wise for speed) + noise * amount; contourLines + simplifyLines. When `ctx.audio` is present, nudge seeds by `audio.bass/mid` times a `react` prop along a seeded direction; audio null -> unchanged.
 
-## Phase 05 — 3D projection tool, Delaunay landscape and noise sphere   [status: in-progress]
+## Phase 05 — 3D projection tool, Delaunay landscape and noise sphere   [status: done]
 Deliverable: tools/projection.ts plus sketches `delaunay_landscape` (#7) and `noise_sphere` (#6) with README articles, registered.
 Files: sketches/theatre/src/tools/projection.ts, src/art/delaunay_landscape/index.ts, src/art/delaunay_landscape/README.md, src/art/noise_sphere/index.ts, src/art/noise_sphere/README.md, src/sketches.ts
 Depends on: 01
@@ -95,7 +95,7 @@ Notes:
 - delaunay_landscape: Poisson points on a plane, height = fbm noise * amp (time prop for animation), d3-delaunay triangles, hatch visible triangles with hatch() spacing from light angle (Lambert vs a light direction prop) via spacingForTone.
 - noise_sphere: UV sphere or torus (shape prop), radial displacement by noise3 (time prop), rotation props (keyframable) applied before the camera; cull back faces; shared edges drawn once.
 
-## Phase 06 — Audio engine, toolbar and pulse rings   [status: pending]
+## Phase 06 — Audio engine, toolbar and pulse rings   [status: in-progress]
 Deliverable: working Web Audio input (mic or file) feeding `ctx.audio` every frame, and sketch `pulse_rings` (#8) with README article, registered.
 Files: sketches/theatre/src/tools/audio.ts, src/App.tsx, src/index.css (or wherever toolbar styles live), src/art/pulse_rings/index.ts, src/art/pulse_rings/README.md, src/sketches.ts
 Depends on: 01
