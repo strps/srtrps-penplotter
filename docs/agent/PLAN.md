@@ -66,7 +66,7 @@ Notes:
 - topo: noise via tools/noise sampled with `sampleGrid` (grid resolution prop, default ~ 1.5-2 mm per cell), z/time prop feeds the 3rd noise dimension for breathing; levels/count prop; `contourLines` + `simplifyLines`; every Nth level (prop) doubled with tools/clip `offset` (small delta, e.g. 0.4 mm). Clip rings to the drawing area.
 - flow: Poisson start points (tools/voronoi `poissonPoints`), angle = noise * TAU * turbulence; step integrate both directions; stop at area edge, max length, or when a sample is closer than `separation` to another line's points. Use a uniform grid hash or flatbush for the proximity test; note flatbush must be rebuilt (it is static), so a grid hash is likely faster - decide and record in STATE.md. Skip lines shorter than a min length; simplify.
 
-## Phase 03 — Voronoi stained glass and concentric cells   [status: in-progress]
+## Phase 03 — Voronoi stained glass and concentric cells   [status: done]
 Deliverable: sketches `stained_glass` (#3) and `concentric` (#4) with README articles, registered.
 Files: sketches/theatre/src/art/stained_glass/index.ts, src/art/stained_glass/README.md, src/art/concentric/index.ts, src/art/concentric/README.md, src/sketches.ts, (maybe) src/tools/voronoi.ts, src/tools/clip.ts
 Depends on: 01
@@ -75,7 +75,7 @@ Notes:
 - stained_glass: variable-density `poissonPoints` (densityFn from noise), `voronoiCells` clipped to the area, inset each cell by `lead/2` with clipper2 `offset` (negative; drop empty results), outline the insets, hatch each inset with the convex `hatch()` (an inset convex cell stays convex), angle and spacing from noise at the cell centroid; optional cross-hatch tone threshold.
 - concentric: repeated clipper2 inward offsets of each cell until empty; props spacing and phase (phase in [0,1) shifts the first offset by phase*spacing so it animates seamlessly); cap rings per cell for speed. Watch ms: clipper calls per frame = cells x rings; batch all cells of one ring step into one inflatePaths call if needed.
 
-## Phase 04 — Circle packing growth and Voronoi distance isolines   [status: pending]
+## Phase 04 — Circle packing growth and Voronoi distance isolines   [status: in-progress]
 Deliverable: sketches `circle_pack` (#9) and `voronoi_isolines` (#10) with README articles, registered.
 Files: sketches/theatre/src/art/circle_pack/index.ts, src/art/circle_pack/README.md, src/art/voronoi_isolines/index.ts, src/art/voronoi_isolines/README.md, src/sketches.ts
 Depends on: 01
