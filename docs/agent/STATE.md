@@ -1,6 +1,6 @@
 # STATE: srtrps-penplotter        (working memory of the active plan, rewritten each phase, max 40 lines)
 Plan: 2026-10-29-twelve-artworks
-Last phase: 01
+Last phase: 02
 ADRs: docs/adr/README.md (long-lived decisions; read the index, open an ADR only when your phase touches it)
 
 ## Decisions (this plan)
@@ -8,6 +8,8 @@ ADRs: docs/adr/README.md (long-lived decisions; read the index, open an ADR only
 - contourLines subtracts d3-contour's 0.5 pixel-centre offset, so toPage gets grid indices: sample (i,j) sits at exactly (i,j) (twelve-artworks/01)
 - clipLines/hatchPolygon use even-odd fill so polygon holes cut lines out; union/intersect/offset use non-zero (twelve-artworks/01)
 - smoke checks each sketch with audio null and syntheticAudio(1.5), bounds, finiteness, determinism; hard limit 100 ms median, prints `id  N lines  ms` (twelve-artworks/01)
+- topo clips rings with a local Liang-Barsky clipToArea, not tools/clip.clipLines: clipper open-path clipping of ~300 rings cost ~100 ms (twelve-artworks/02)
+- flow proximity test uses a uniform grid hash (cell = separation, 3x3 query) rather than flatbush (static, would need rebuilds) (twelve-artworks/02)
 
 ## Contracts (between this plan's phases)
 - DrawContext {audio: AudioFrame|null}; Sketch.draw(values, ctx): src/tools/sketch.ts
@@ -19,7 +21,8 @@ ADRs: docs/adr/README.md (long-lived decisions; read the index, open an ADR only
 - Smoke: `pnpm -C sketches/theatre smoke`; new sketches only need registering in src/sketches.ts; src/smoke.ts derives defaults from props
 
 ## Open issues
-- none
+- clipper2 clipLines is slow for many rings (~0.3 ms/ring); batch or use a cheap rect clip where the clip region is a rectangle
+- smoke timings are noisy (topo median 26-48 ms); keep new sketches well under 50 ms
 
 ## Blocked
 - none
