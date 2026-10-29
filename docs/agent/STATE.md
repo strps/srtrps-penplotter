@@ -1,6 +1,6 @@
 # STATE: srtrps-penplotter        (working memory of the active plan, rewritten each phase, max 40 lines)
 Plan: 2026-10-29-twelve-artworks
-Last phase: 03
+Last phase: 04
 ADRs: docs/adr/README.md (long-lived decisions; read the index, open an ADR only when your phase touches it)
 
 ## Decisions (this plan)
@@ -12,6 +12,8 @@ ADRs: docs/adr/README.md (long-lived decisions; read the index, open an ADR only
 - flow proximity test uses a uniform grid hash (cell = separation, 3x3 query) rather than flatbush (static, would need rebuilds) (twelve-artworks/02)
 - Voronoi cells are batched into ONE clipper offset call per step (all cells at once), not one per cell; cells are first oriented consistently (reverse if signed area < 0) so negative deltas shrink all of them (twelve-artworks/03)
 - concentric ring k sits at depth (k+phase)*spacing; ring loop ends when all polygons are empty or maxRings; miter joins (twelve-artworks/03)
+- circle_pack: 80 fixed growth steps, `growth` prop = fraction of steps run (deterministic scrubbing); one static flatbush over fixed centres, box query radius r+maxR+gap (twelve-artworks/04)
+- voronoi_isolines: grid walked row-wise with Delaunay.find(x,y,lastIndex); audio nudges seeds along two seeded directions by bass/mid*react, null audio = unchanged (twelve-artworks/04)
 
 ## Contracts (between this plan's phases)
 - DrawContext {audio: AudioFrame|null}; Sketch.draw(values, ctx): src/tools/sketch.ts
@@ -21,11 +23,11 @@ ADRs: docs/adr/README.md (long-lived decisions; read the index, open an ADR only
 - poissonPoints(area,minDist,maxDist,densityFn|undefined,rand) (densityFn 0..1, 1=densest; maxDist defaults to minDist), voronoiCells(points,area) (cell i = point i, [] if none): src/tools/voronoi.ts
 - simplifyLines(lines,tol), contourLines(grid,w,h,thresholds,toPage): src/tools/lines.ts
 - Smoke: `pnpm -C sketches/theatre smoke`; new sketches only need registering in src/sketches.ts; src/smoke.ts derives defaults from props
-- Sketch pattern to copy: src/art/stained_glass/index.ts (page + seed + compounds; README has 4 H2s, 400-900 words)
+- Sketch pattern to copy: src/art/stained_glass/index.ts (voronoi_isolines shows ctx: DrawContext use) (page + seed + compounds; README has 4 H2s, 400-900 words)
 
 ## Open issues
 - clipper2 clipLines is slow for many rings (~0.3 ms/ring); batch or use a cheap rect clip where the clip region is a rectangle
-- smoke timings are noisy (topo median 25-36 ms); keep new sketches well under 50 ms (stained_glass ~10 ms, concentric ~20 ms)
+- smoke timings are noisy (topo median 25-36 ms); keep new sketches well under 50 ms (stained_glass ~8 ms, concentric ~18 ms, circle_pack ~6 ms, voronoi_isolines ~20-28 ms)
 
 ## Blocked
 - none
