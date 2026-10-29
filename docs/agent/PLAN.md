@@ -75,7 +75,7 @@ Notes:
 - stained_glass: variable-density `poissonPoints` (densityFn from noise), `voronoiCells` clipped to the area, inset each cell by `lead/2` with clipper2 `offset` (negative; drop empty results), outline the insets, hatch each inset with the convex `hatch()` (an inset convex cell stays convex), angle and spacing from noise at the cell centroid; optional cross-hatch tone threshold.
 - concentric: repeated clipper2 inward offsets of each cell until empty; props spacing and phase (phase in [0,1) shifts the first offset by phase*spacing so it animates seamlessly); cap rings per cell for speed. Watch ms: clipper calls per frame = cells x rings; batch all cells of one ring step into one inflatePaths call if needed.
 
-## Phase 04 — Circle packing growth and Voronoi distance isolines   [status: in-progress]
+## Phase 04 — Circle packing growth and Voronoi distance isolines   [status: done]
 Deliverable: sketches `circle_pack` (#9) and `voronoi_isolines` (#10) with README articles, registered.
 Files: sketches/theatre/src/art/circle_pack/index.ts, src/art/circle_pack/README.md, src/art/voronoi_isolines/index.ts, src/art/voronoi_isolines/README.md, src/sketches.ts
 Depends on: 01
@@ -84,7 +84,7 @@ Notes:
 - circle_pack: seeded candidate centres; deterministic growth simulated in discrete steps up to the `growth` prop (0-1 of max steps) so scrubbing is deterministic: each circle grows until touching a neighbour or the area edge (MUST use flatbush: centres are fixed, so build one static index over the centres and query neighbours within the current max radius — the user wants every installed package used, and flow chose a grid hash). Fill per circle: `spiral` (Archimedean, pitch from noise) or `hatch` (lines clipped to the circle - a circle is convex, so polygonise it and use hatch()); fill style prop.
 - voronoi_isolines: seeds via poissonPoints; field at each grid node = distance to nearest seed (`Delaunay.find` with the previous result as the start hint, walk the grid row-wise for speed) + noise * amount; contourLines + simplifyLines. When `ctx.audio` is present, nudge seeds by `audio.bass/mid` times a `react` prop along a seeded direction; audio null -> unchanged.
 
-## Phase 05 — 3D projection tool, Delaunay landscape and noise sphere   [status: pending]
+## Phase 05 — 3D projection tool, Delaunay landscape and noise sphere   [status: in-progress]
 Deliverable: tools/projection.ts plus sketches `delaunay_landscape` (#7) and `noise_sphere` (#6) with README articles, registered.
 Files: sketches/theatre/src/tools/projection.ts, src/art/delaunay_landscape/index.ts, src/art/delaunay_landscape/README.md, src/art/noise_sphere/index.ts, src/art/noise_sphere/README.md, src/sketches.ts
 Depends on: 01
