@@ -95,7 +95,7 @@ Notes:
 - delaunay_landscape: Poisson points on a plane, height = fbm noise * amp (time prop for animation), d3-delaunay triangles, hatch visible triangles with hatch() spacing from light angle (Lambert vs a light direction prop) via spacingForTone.
 - noise_sphere: UV sphere or torus (shape prop), radial displacement by noise3 (time prop), rotation props (keyframable) applied before the camera; cull back faces; shared edges drawn once.
 
-## Phase 06 — Audio engine, toolbar and pulse rings   [status: in-progress]
+## Phase 06 — Audio engine, toolbar and pulse rings   [status: done]
 Deliverable: working Web Audio input (mic or file) feeding `ctx.audio` every frame, and sketch `pulse_rings` (#8) with README article, registered.
 Files: sketches/theatre/src/tools/audio.ts, src/App.tsx, src/index.css (or wherever toolbar styles live), src/art/pulse_rings/index.ts, src/art/pulse_rings/README.md, src/sketches.ts
 Depends on: 01
@@ -105,7 +105,7 @@ Notes:
 - App.tsx: while audio runs, the rAF loop calls readFrame() and redraws with the latest Theatre values (keep them in a ref updated by onValuesChange); when stopped, fall back to the onValuesChange path with `{audio:null}`. Save SVG uses the current drawing as before.
 - pulse_rings: centres from poissonPoints (seeded); with audio, each onset in `audio.onsets` spawns a ring at a seeded centre (index by onset count hash) with radius (audio.time - onset)*speed, dropped after maxRadius; without audio, a `time` prop drives rings spawned at seeded fixed intervals so it still animates. Union overlapping rings (polygonised circles as closed outlines... union the ring bands as thin annuli, or union discs and take outlines - decide and record) with tools/clip `union`, then one `offset` for the double line. Clip to area.
 
-## Phase 07 — Extruded noise islands and sound terrain   [status: pending]
+## Phase 07 — Extruded noise islands and sound terrain   [status: in-progress]
 Deliverable: sketches `noise_islands` (#12) and `sound_terrain` (#5) with README articles, registered.
 Files: sketches/theatre/src/art/noise_islands/index.ts, src/art/noise_islands/README.md, src/art/sound_terrain/index.ts, src/art/sound_terrain/README.md, src/sketches.ts, (maybe) src/tools/projection.ts
 Depends on: 05, 06
