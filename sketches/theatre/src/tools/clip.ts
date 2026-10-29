@@ -44,6 +44,19 @@ export function clipLines(lines: Pt[][], polys: Poly[]): Pt[][] {
   return fromPaths(open)
 }
 
+/** Open polylines with the parts inside `polys` removed (non-zero fill, so overlapping shapes act as one mask). */
+export function clipLinesOutside(lines: Pt[][], polys: Poly[]): Pt[][] {
+  if (!lines.length) return []
+  if (!polys.length) return lines
+  const c = new ClipperD(PRECISION)
+  c.addOpenSubjectPaths(toPaths(lines))
+  c.addClipPaths(toPaths(polys))
+  const closed: PathsD = []
+  const open: PathsD = []
+  c.execute(ClipType.Difference, FillRule.NonZero, closed, open)
+  return fromPaths(open)
+}
+
 /** Parallel hatch lines `spacing` mm apart at `angleDeg`, clipped to any polygons (concave, with holes). */
 export function hatchPolygon(polys: Poly[], spacing: number, angleDeg: number): Pt[][] {
   if (!polys.length || spacing <= 0) return []
