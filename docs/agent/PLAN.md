@@ -105,7 +105,7 @@ Notes:
 - App.tsx: while audio runs, the rAF loop calls readFrame() and redraws with the latest Theatre values (keep them in a ref updated by onValuesChange); when stopped, fall back to the onValuesChange path with `{audio:null}`. Save SVG uses the current drawing as before.
 - pulse_rings: centres from poissonPoints (seeded); with audio, each onset in `audio.onsets` spawns a ring at a seeded centre (index by onset count hash) with radius (audio.time - onset)*speed, dropped after maxRadius; without audio, a `time` prop drives rings spawned at seeded fixed intervals so it still animates. Union overlapping rings (polygonised circles as closed outlines... union the ring bands as thin annuli, or union discs and take outlines - decide and record) with tools/clip `union`, then one `offset` for the double line. Clip to area.
 
-## Phase 07 — Extruded noise islands and sound terrain   [status: in-progress]
+## Phase 07 — Extruded noise islands and sound terrain   [status: done]
 Deliverable: sketches `noise_islands` (#12) and `sound_terrain` (#5) with README articles, registered.
 Files: sketches/theatre/src/art/noise_islands/index.ts, src/art/noise_islands/README.md, src/art/sound_terrain/index.ts, src/art/sound_terrain/README.md, src/sketches.ts, (maybe) src/tools/projection.ts
 Depends on: 05, 06
@@ -114,7 +114,7 @@ Notes:
 - noise_islands: noise grid -> contourLines at K levels -> clean each level's polygons with clipper2 offset(-e) then offset(+e) (removes slivers and tiny islands) -> each level extruded as a terrace at height k*step; project with projection.ts. Hidden lines: terraces are non-convex, so either triangulate each terrace's top and walls into convex pieces for occluder(), or draw levels top-down and clip lower-level lines against the union of projected higher-level outlines with tools/clip (clipLines with the outline as a "difference" region). Pick one, record in STATE.md, watch ms.
 - sound_terrain: rows = `audio.history` (newest at front) or, when audio is null, seeded noise spectra scrolled by a `time` prop; each row is a polyline across the spectrum bands with height = value * amp, projected with projection.ts perspective. Occlusion: classic ridge-line approach - draw front-to-back keeping a per-x "horizon" (max screen height so far) and cut each row where it goes below it; it is O(rows x points) and faster than subtract(). simplifyLines at the end.
 
-## Phase 08 — Spectrum Voronoi and workspace README   [status: pending]
+## Phase 08 — Spectrum Voronoi and workspace README   [status: in-progress]
 Deliverable: sketch `spectrum_voronoi` (#11) with README article, registered; sketches/theatre/README.md updated: tools tree (noise, clip, voronoi, lines, projection, audio, smoke), art tree, a "Sketches" list linking every one of the 12 src/art/<id>/README.md articles, the `pnpm smoke` command, the draw(values, ctx) signature in "New sketch", and the Sound section rewritten as implemented (how to start mic/file, AudioFrame fields, onsets/history, saving frames while live).
 Files: sketches/theatre/src/art/spectrum_voronoi/index.ts, src/art/spectrum_voronoi/README.md, src/sketches.ts, sketches/theatre/README.md
 Depends on: 06, 07
