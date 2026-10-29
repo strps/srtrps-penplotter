@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "smoke": "vite build -c vite.smoke.config.ts --ssr src/smoke.ts --outDir node_modules/.smoke --emptyOutDir && node node_modules/.smoke/smoke.js"
   },
   "dependencies": {
     "@theatre/core": "0.7.2",

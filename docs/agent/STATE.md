@@ -1,13 +1,22 @@
 # STATE: srtrps-penplotter        (working memory of the active plan, rewritten each phase, max 40 lines)
-Plan: none
-Last phase: none
+Plan: 2026-10-29-twelve-artworks
+Last phase: 01
 ADRs: docs/adr/README.md (long-lived decisions; read the index, open an ADR only when your phase touches it)
 
 ## Decisions (this plan)
-- none
+- Smoke runs via `vite build -c vite.smoke.config.ts --ssr` with `ssr.noExternal` for @theatre/core+studio: plain node import fails (CJS named export `types`); noExternal fixes it (twelve-artworks/01)
+- contourLines subtracts d3-contour's 0.5 pixel-centre offset, so toPage gets grid indices: sample (i,j) sits at exactly (i,j) (twelve-artworks/01)
+- clipLines/hatchPolygon use even-odd fill so polygon holes cut lines out; union/intersect/offset use non-zero (twelve-artworks/01)
+- smoke checks each sketch with audio null and syntheticAudio(1.5), bounds, finiteness, determinism; hard limit 100 ms median, prints `id  N lines  ms` (twelve-artworks/01)
 
 ## Contracts (between this plan's phases)
-- none
+- DrawContext {audio: AudioFrame|null}; Sketch.draw(values, ctx): src/tools/sketch.ts
+- AudioFrame {time s, level,bass,mid,treble 0-1, spectrum Float32Array(64 log bands), waveform Float32Array -1..1, history Float32Array[] newest first <=64, onsets number[] s newest last <=32}; syntheticAudio(t) (history is 32 rows): src/tools/audio.ts
+- noise2(seed)/noise3(seed) -> [-1,1], fbm(n,x,y,oct,lac,gain), sampleGrid(w,h,fn) row-major Float64Array: src/tools/noise.ts
+- offset(polys,delta,'round'|'miter'|'square'), union, intersect, clipLines(lines,polys), hatchPolygon(polys,spacing,angleDeg), toPath/fromPath(s): src/tools/clip.ts
+- poissonPoints(area,minDist,maxDist,densityFn|undefined,rand) (densityFn 0..1, 1=densest; maxDist defaults to minDist), voronoiCells(points,area) (cell i = point i, [] if none): src/tools/voronoi.ts
+- simplifyLines(lines,tol), contourLines(grid,w,h,thresholds,toPage): src/tools/lines.ts
+- Smoke: `pnpm -C sketches/theatre smoke`; new sketches only need registering in src/sketches.ts; src/smoke.ts derives defaults from props
 
 ## Open issues
 - none
@@ -18,4 +27,4 @@ ADRs: docs/adr/README.md (long-lived decisions; read the index, open an ADR only
 ## Changes this phase (only when phases are not committed)
 
 ## Suggested for CLAUDE.md
-- none
+- `pnpm -C sketches/theatre smoke` draws every registered sketch headlessly (determinism, bounds, timing)

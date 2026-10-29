@@ -27,7 +27,7 @@ export default function App() {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         const t0 = performance.now()
-        const drawing = sketch.draw(values)
+        const drawing = sketch.draw(values, { audio: null })
         const ms = performance.now() - t0
         drawingRef.current = drawing
         if (canvasRef.current) render(canvasRef.current, drawing)
