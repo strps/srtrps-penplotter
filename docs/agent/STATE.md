@@ -1,6 +1,6 @@
 # STATE: srtrps-penplotter        (working memory of the active plan, rewritten each phase, max 40 lines)
 Plan: 2026-10-29-twelve-artworks
-Last phase: 02
+Last phase: 03
 ADRs: docs/adr/README.md (long-lived decisions; read the index, open an ADR only when your phase touches it)
 
 ## Decisions (this plan)
@@ -10,6 +10,8 @@ ADRs: docs/adr/README.md (long-lived decisions; read the index, open an ADR only
 - smoke checks each sketch with audio null and syntheticAudio(1.5), bounds, finiteness, determinism; hard limit 100 ms median, prints `id  N lines  ms` (twelve-artworks/01)
 - topo clips rings with a local Liang-Barsky clipToArea, not tools/clip.clipLines: clipper open-path clipping of ~300 rings cost ~100 ms (twelve-artworks/02)
 - flow proximity test uses a uniform grid hash (cell = separation, 3x3 query) rather than flatbush (static, would need rebuilds) (twelve-artworks/02)
+- Voronoi cells are batched into ONE clipper offset call per step (all cells at once), not one per cell; cells are first oriented consistently (reverse if signed area < 0) so negative deltas shrink all of them (twelve-artworks/03)
+- concentric ring k sits at depth (k+phase)*spacing; ring loop ends when all polygons are empty or maxRings; miter joins (twelve-artworks/03)
 
 ## Contracts (between this plan's phases)
 - DrawContext {audio: AudioFrame|null}; Sketch.draw(values, ctx): src/tools/sketch.ts
@@ -19,10 +21,11 @@ ADRs: docs/adr/README.md (long-lived decisions; read the index, open an ADR only
 - poissonPoints(area,minDist,maxDist,densityFn|undefined,rand) (densityFn 0..1, 1=densest; maxDist defaults to minDist), voronoiCells(points,area) (cell i = point i, [] if none): src/tools/voronoi.ts
 - simplifyLines(lines,tol), contourLines(grid,w,h,thresholds,toPage): src/tools/lines.ts
 - Smoke: `pnpm -C sketches/theatre smoke`; new sketches only need registering in src/sketches.ts; src/smoke.ts derives defaults from props
+- Sketch pattern to copy: src/art/stained_glass/index.ts (page + seed + compounds; README has 4 H2s, 400-900 words)
 
 ## Open issues
 - clipper2 clipLines is slow for many rings (~0.3 ms/ring); batch or use a cheap rect clip where the clip region is a rectangle
-- smoke timings are noisy (topo median 26-48 ms); keep new sketches well under 50 ms
+- smoke timings are noisy (topo median 25-36 ms); keep new sketches well under 50 ms (stained_glass ~10 ms, concentric ~20 ms)
 
 ## Blocked
 - none
