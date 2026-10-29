@@ -65,3 +65,8 @@ canvas {
 .toolbar .error {
   color: #ff8a80;
 }
+
+.toolbar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

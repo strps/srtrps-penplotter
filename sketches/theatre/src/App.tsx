@@ -2,6 +2,7 @@ import studio from '@theatre/studio'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { SKETCHES } from './sketches'
 import { CONVERTER_URL, sendToConverter } from './tools/converter'
+import { readFrame, startFile, startMic, stop as stopAudio } from './tools/audio'
 import { optimize } from './tools/optimize'
 import { render } from './tools/render'
 import type { Drawing } from './tools/sketch'
@@ -18,12 +19,18 @@ export default function App() {
   const drawingRef = useRef<Drawing | null>(null)
   const [stats, setStats] = useState({ lines: 0, ms: 0 })
   const [playing, setPlaying] = useState(false)
+  const [audioOn, setAudioOn] = useState<'mic' | 'file' | null>(null)
+  const valuesRef = useRef<any>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
   const [status, setStatus] = useState<{ text: string; error?: boolean } | null>(null)
 
   // redraw whenever any prop changes: scrubbing, playback or editing in the studio
   useEffect(() => {
     let frame = 0
+    valuesRef.current = obj.value
     const unsubscribe = obj.onValuesChange((values) => {
+      valuesRef.current = values
+      if (audioOn) return // the audio loop redraws every frame
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         const t0 = performance.now()
@@ -38,7 +45,46 @@ export default function App() {
       unsubscribe()
       cancelAnimationFrame(frame)
     }
-  }, [obj, sketch])
+  }, [obj, sketch, audioOn])
+
+  // while audio is active, redraw every animation frame with the latest analysis
+  useEffect(() => {
+    if (!audioOn) return
+    let frame = 0
+    const tick = () => {
+      const audio = readFrame()
+      const t0 = performance.now()
+      const drawing = sketch.draw(valuesRef.current, { audio })
+      const ms = performance.now() - t0
+      drawingRef.current = drawing
+      if (canvasRef.current) render(canvasRef.current, drawing)
+      setStats({ lines: drawing.lines.length, ms })
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [audioOn, sketch])
+
+  useEffect(() => () => stopAudio(), [])
+
+  const begin = async (kind: 'mic' | 'file', start: () => Promise<void>) => {
+    try {
+      await start()
+      setAudioOn(kind)
+      setStatus({ text: kind === 'mic' ? 'Listening to microphone' : 'Playing audio file' })
+    } catch (e) {
+      stopAudio()
+      setAudioOn(null)
+      const denied = e instanceof DOMException && e.name === 'NotAllowedError'
+      setStatus({ text: denied ? 'Audio permission denied' : `Audio failed: ${String(e)}`, error: true })
+    }
+  }
+
+  const endAudio = () => {
+    stopAudio()
+    setAudioOn(null)
+    setStatus(null)
+  }
 
   useEffect(() => {
     const canvas = canvasRef.current!
@@ -94,6 +140,24 @@ export default function App() {
         )}
         <button onClick={toggleStudio}>Studio</button>
         <button onClick={togglePlay}>{playing ? 'Pause' : 'Play'}</button>
+        <button onClick={() => void begin('mic', startMic)} disabled={audioOn === 'mic'}>
+          Mic
+        </button>
+        <button onClick={() => fileRef.current?.click()}>Audio file</button>
+        <button onClick={endAudio} disabled={!audioOn}>
+          Stop
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="audio/*"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ''
+            if (file) void begin('file', () => startFile(file))
+          }}
+        />
         <button onClick={saveSvg}>Save SVG</button>
         <button onClick={sendGcode}>Send to G-code</button>
         <span className="stats">
