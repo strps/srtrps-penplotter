@@ -1,3 +1,4 @@
+import studio from '@theatre/studio'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { SKETCHES } from './sketches'
 import { CONVERTER_URL, sendToConverter } from './tools/converter'
@@ -11,6 +12,7 @@ export default function App() {
   const [sketchId, setSketchId] = useState(SKETCHES[0].id)
   const sketch = SKETCHES.find((s) => s.id === sketchId)!
   const sheet = useMemo(() => project.sheet(sketch.title), [sketch])
+  const obj = useMemo(() => sheet.object('Params', sketch.props, { reconfigure: true }), [sheet, sketch])
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const drawingRef = useRef<Drawing | null>(null)
@@ -20,7 +22,6 @@ export default function App() {
 
   // redraw whenever any prop changes: scrubbing, playback or editing in the studio
   useEffect(() => {
-    const obj = sheet.object('Params', sketch.props, { reconfigure: true })
     let frame = 0
     const unsubscribe = obj.onValuesChange((values) => {
       cancelAnimationFrame(frame)
@@ -37,7 +38,7 @@ export default function App() {
       unsubscribe()
       cancelAnimationFrame(frame)
     }
-  }, [sheet, sketch])
+  }, [obj, sketch])
 
   useEffect(() => {
     const canvas = canvasRef.current!
@@ -51,6 +52,9 @@ export default function App() {
     else void sheet.sequence.play({ iterationCount: Infinity })
     setPlaying(!playing)
   }
+
+  // read isHidden at click time: Alt+\ can toggle it behind our back
+  const toggleStudio = () => (studio.ui.isHidden ? studio.ui.restore() : studio.ui.hide())
 
   const exportFrame = () => {
     const drawing = drawingRef.current!
@@ -78,8 +82,7 @@ export default function App() {
 
   return (
     <>
-      <canvas ref={canvasRef} />
-      <div className="toolbar">
+      <header className="toolbar">
         {SKETCHES.length > 1 && (
           <select value={sketchId} onChange={(e) => setSketchId(e.target.value)}>
             {SKETCHES.map((s) => (
@@ -89,6 +92,7 @@ export default function App() {
             ))}
           </select>
         )}
+        <button onClick={toggleStudio}>Studio</button>
         <button onClick={togglePlay}>{playing ? 'Pause' : 'Play'}</button>
         <button onClick={saveSvg}>Save SVG</button>
         <button onClick={sendGcode}>Send to G-code</button>
@@ -96,7 +100,8 @@ export default function App() {
           {stats.lines} lines · {stats.ms.toFixed(1)} ms
         </span>
         {status && <span className={status.error ? 'error' : undefined}>{status.text}</span>}
-      </div>
+      </header>
+      <canvas ref={canvasRef} />
     </>
   )
 }

@@ -34,11 +34,15 @@ pnpm dev            # http://localhost:5173
 
 ## Animating
 
-- Select **Hex grid → Params** in the studio's outline (top left) to see every prop.
-- Right-click a prop → *Sequence* to animate it, then add keyframes on the timeline.
-  Select two keyframes to edit the easing curve between them.
+- Click **Hex grid → Params** in the outline (top left) to show every prop in the
+  props panel (right).
+- Right-click a prop → *Sequence* to animate it. The timeline appears at the bottom
+  once a prop is sequenced and Params is selected in the outline. Select two keyframes to edit the
+  easing curve between them.
+- The icons in the studio's top corners pin or unpin the outline (left) and props
+  panel (right). An unpinned panel shows while you hover that edge.
 - Space or the toolbar's **Play** button plays the sequence.
-- `Alt+\` hides or shows the studio.
+- **Studio** in the toolbar (or `Alt+\`) hides or shows the whole studio.
 
 Animations are saved in the browser's localStorage. To keep them in git, use the
 project's **Export** button in the studio and save the file as `src/theatre-state.json`;
