@@ -10,9 +10,14 @@ import type { Drawing } from './tools/sketch'
 import { download, toSvg } from './tools/svg'
 import { project } from './tools/theatre'
 
+// Each sketch lives at its own URL (#/<sketch id>) and gets a fresh page load,
+// so the studio's outliner only ever holds the one sheet being worked on:
+// Theatre keeps every sheet it has created listed until the page reloads.
+const sketch = SKETCHES.find((s) => `#/${s.id}` === location.hash) ?? SKETCHES[0]
+if (location.hash !== `#/${sketch.id}`) history.replaceState(null, '', `#/${sketch.id}`)
+window.addEventListener('hashchange', () => location.reload())
+
 export default function App() {
-  const [sketchId, setSketchId] = useState(SKETCHES[0].id)
-  const sketch = SKETCHES.find((s) => s.id === sketchId)!
   const sheet = useMemo(() => project.sheet(sketch.title), [sketch])
   const obj = useMemo(() => sheet.object('Params', sketch.props, { reconfigure: true }), [sheet, sketch])
 
@@ -25,6 +30,10 @@ export default function App() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [status, setStatus] = useState<{ text: string; error?: boolean } | null>(null)
   const [exportOpen, setExportOpen] = useState(false)
+
+  useEffect(() => {
+    document.title = `${sketch.title} · Theatre sketches`
+  }, [sketch])
 
   // redraw whenever any prop changes: scrubbing, playback or editing in the studio
   useEffect(() => {
@@ -132,7 +141,7 @@ export default function App() {
     <>
       <header className="toolbar">
         {SKETCHES.length > 1 && (
-          <select value={sketchId} onChange={(e) => setSketchId(e.target.value)}>
+          <select value={sketch.id} onChange={(e) => (location.hash = `#/${e.target.value}`)}>
             {SKETCHES.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.title}
