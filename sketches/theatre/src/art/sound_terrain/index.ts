@@ -2,16 +2,13 @@ import { types, type ISheetObject } from '@theatre/core'
 import type { Pt } from '../../tools/geometry'
 import { simplifyLines } from '../../tools/lines'
 import { noise2 } from '../../tools/noise'
-import { page } from '../../tools/paper'
+import { colorProps, page, pageProps } from '../../tools/paper'
 import { camera, fitToArea, project } from '../../tools/projection'
 import { defineSketch, type DrawContext, type Drawing } from '../../tools/sketch'
 
 const props = {
-  page: types.compound({
-    size: types.stringLiteral('a4', { a3: 'A3', a4: 'A4', a5: 'A5', letter: 'Letter' }),
-    landscape: types.boolean(false),
-    margin: types.number(15, { range: [0, 50] }), // mm
-  }),
+  page: pageProps(),
+  colors: colorProps(),
   seed: types.number(1, { range: [0, 9999], nudgeMultiplier: 1 }),
   terrain: types.compound({
     rows: types.number(44, { range: [8, 63] }), // spectra shown (live: at most the history length)
@@ -49,7 +46,7 @@ function fakeRow(n: (x: number, y: number) => number, r: number, rough: number):
 }
 
 function draw(v: Values, ctx: DrawContext): Drawing {
-  const { width, height, area } = page(v.page.size, v.page.landscape, v.page.margin)
+  const { width, height, area } = page(v.page)
   const n2 = noise2(Math.round(v.seed))
   const nRows = Math.round(v.terrain.rows)
   const nPts = Math.round(v.terrain.points)

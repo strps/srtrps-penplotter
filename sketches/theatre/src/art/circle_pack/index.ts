@@ -4,16 +4,13 @@ import type { Pt } from '../../tools/geometry'
 import { hatch } from '../../tools/hatching'
 import { simplifyLines } from '../../tools/lines'
 import { noise2 } from '../../tools/noise'
-import { page } from '../../tools/paper'
+import { colorProps, page, pageProps } from '../../tools/paper'
 import { rng } from '../../tools/random'
 import { defineSketch, type Drawing } from '../../tools/sketch'
 
 const props = {
-  page: types.compound({
-    size: types.stringLiteral('a4', { a3: 'A3', a4: 'A4', a5: 'A5', letter: 'Letter' }),
-    landscape: types.boolean(false),
-    margin: types.number(15, { range: [0, 50] }), // mm
-  }),
+  page: pageProps(),
+  colors: colorProps(),
   seed: types.number(1, { range: [0, 9999], nudgeMultiplier: 1 }),
   pack: types.compound({
     count: types.number(700, { range: [50, 2000] }), // candidate centres
@@ -69,7 +66,7 @@ function grow(centres: Pt[], area: { x: number; y: number; width: number; height
 }
 
 function draw(v: Values): Drawing {
-  const { width, height, area } = page(v.page.size, v.page.landscape, v.page.margin)
+  const { width, height, area } = page(v.page)
   const seed = Math.round(v.seed)
   const rand = rng(`pack:${seed}`)
   const n = Math.round(v.pack.count)

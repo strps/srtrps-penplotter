@@ -1,18 +1,15 @@
 import { types, type ISheetObject } from '@theatre/core'
 import { noise2 } from '../../tools/noise'
 import { spacingForTone, hatch } from '../../tools/hatching'
-import { page } from '../../tools/paper'
+import { colorProps, page, pageProps } from '../../tools/paper'
 import { rng } from '../../tools/random'
 import { defineSketch, type DrawContext, type Drawing } from '../../tools/sketch'
 import type { Pt, Seg } from '../../tools/geometry'
 import { poissonPoints, voronoiCells } from '../../tools/voronoi'
 
 const props = {
-  page: types.compound({
-    size: types.stringLiteral('a4', { a3: 'A3', a4: 'A4', a5: 'A5', letter: 'Letter' }),
-    landscape: types.boolean(false),
-    margin: types.number(15, { range: [0, 50] }), // mm
-  }),
+  page: pageProps(),
+  colors: colorProps(),
   seed: types.number(1, { range: [0, 9999], nudgeMultiplier: 1 }),
   layout: types.compound({
     mode: types.stringLiteral('vertical', { vertical: 'Vertical bands', radial: 'Radial rings' }),
@@ -53,7 +50,7 @@ function groupLevels(spectrum: Float32Array, n: number): number[] {
 }
 
 function draw(v: Values, ctx: DrawContext): Drawing {
-  const { width, height, area } = page(v.page.size, v.page.landscape, v.page.margin)
+  const { width, height, area } = page(v.page)
   const seed = Math.round(v.seed)
   const n = Math.max(2, Math.round(v.layout.bands))
   const radial = v.layout.mode === 'radial'

@@ -51,6 +51,7 @@ Each sketch has an article (how it works, parameters, plotting notes, variations
 - [Noise islands](src/art/noise_islands/README.md): contour terraces extruded into stacked islands.
 - [Sound terrain](src/art/sound_terrain/README.md): spectrum history as a ridge-line landscape.
 - [Spectrum Voronoi](src/art/spectrum_voronoi/README.md): cell density and hatching follow the spectrum.
+- Point grid (`src/art/point_grid`, no article): an even grid of dots, crosses or circles.
 
 Check them all headlessly with `pnpm smoke`: it draws every registered sketch with and
 without synthetic audio, and fails on empty output, non-finite or out-of-page points,

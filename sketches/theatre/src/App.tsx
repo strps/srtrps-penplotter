@@ -1,5 +1,6 @@
 import studio from '@theatre/studio'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ExportPanel } from './ExportPanel'
 import { SKETCHES } from './sketches'
 import { CONVERTER_URL, sendToConverter } from './tools/converter'
 import { readFrame, startFile, startMic, stop as stopAudio } from './tools/audio'
@@ -23,6 +24,7 @@ export default function App() {
   const valuesRef = useRef<any>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const [status, setStatus] = useState<{ text: string; error?: boolean } | null>(null)
+  const [exportOpen, setExportOpen] = useState(false)
 
   // redraw whenever any prop changes: scrubbing, playback or editing in the studio
   useEffect(() => {
@@ -160,11 +162,27 @@ export default function App() {
         />
         <button onClick={saveSvg}>Save SVG</button>
         <button onClick={sendGcode}>Send to G-code</button>
+        <button onClick={() => setExportOpen(!exportOpen)}>Export…</button>
         <span className="stats">
           {stats.lines} lines · {stats.ms.toFixed(1)} ms
         </span>
         {status && <span className={status.error ? 'error' : undefined}>{status.text}</span>}
       </header>
+      {exportOpen && (
+        <ExportPanel
+          key={sketch.id}
+          sketch={sketch}
+          sheet={sheet}
+          obj={obj}
+          liveAudio={audioOn !== null}
+          onStatus={setStatus}
+          pause={() => {
+            sheet.sequence.pause()
+            setPlaying(false)
+          }}
+          onClose={() => setExportOpen(false)}
+        />
+      )}
       <canvas ref={canvasRef} />
     </>
   )

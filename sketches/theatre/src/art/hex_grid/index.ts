@@ -1,7 +1,7 @@
 import { types, type ISheetObject } from '@theatre/core'
 import { bbox, convexHull, occluder, rad, subtract, type Occluder, type Pt, type Seg } from '../../tools/geometry'
 import { crossHatch, hatch, spacingForTone } from '../../tools/hatching'
-import { page } from '../../tools/paper'
+import { colorProps, page, pageProps } from '../../tools/paper'
 import { defineSketch, type Drawing } from '../../tools/sketch'
 
 /** Sine wave controls, measured from the board centre. */
@@ -19,16 +19,17 @@ const wave = (
   })
 
 const props = {
-  page: types.compound({
-    size: types.stringLiteral('a4', { a3: 'A3', a4: 'A4', a5: 'A5', letter: 'Letter' }),
-    landscape: types.boolean(false),
-    margin: types.number(15, { range: [0, 50] }), // mm
-  }),
+  page: pageProps(),
+  colors: colorProps(),
   board: types.compound({
     rings: types.number(5, { range: [0, 15], nudgeMultiplier: 1 }), // cells from the centre to the edge
     squash: types.number(0.577, { range: [0.1, 1] }), // 0.577 = isometric
     pointy: types.boolean(false),
     showGrid: types.boolean(true),
+    // auto: re-fit to the current prisms every frame (best for a single print).
+    // fixed: frame the board for a constant prism height, so it stays still while heights animate.
+    fit: types.stringLiteral('auto', { auto: 'Auto', fixed: 'Fixed' }),
+    headroom: types.number(1.8, { range: [0, 10] }), // fixed fit: tallest prism to leave room for, in cell radii
   }),
   // prism height, in cell radii
   height: wave({ base: 1, amp: 0.8, freq: 1, phase: 0, angle: 0, radial: true }, [0, 5]),
@@ -133,7 +134,7 @@ function shade(face: Face, s: Shading): Seg[] {
 }
 
 function draw(v: Values): Drawing {
-  const { width, height, area } = page(v.page.size, v.page.landscape, v.page.margin)
+  const { width, height, area } = page(v.page)
   const rings = Math.max(0, Math.round(v.board.rings))
   const squash = Math.max(0.05, v.board.squash)
   const { pointy } = v.board
@@ -150,9 +151,12 @@ function draw(v: Values): Drawing {
     heights.push(Math.max(0, waveAt(v.height, x, y)))
     widths.push(Math.min(1, Math.max(0.05, waveAt(v.width, x, y))))
   }
-  const box = bbox(
-    unitCells.flatMap((c, i) => [...c.vertices, ...prism(c, widths[i], heights[i], pointy).silhouette]),
-  )
+  // auto frames the prisms as they are now; fixed frames only the floor plus a constant headroom,
+  // so the base grid keeps its position and scale while height / width are animated
+  const box =
+    v.board.fit === 'fixed'
+      ? bbox(unitCells.flatMap((c) => prism(c, 1, Math.max(0, v.board.headroom), pointy).silhouette))
+      : bbox(unitCells.flatMap((c, i) => [...c.vertices, ...prism(c, widths[i], heights[i], pointy).silhouette]))
   const fit = Math.min(area.width / (box.maxX - box.minX), area.height / (box.maxY - box.minY))
   const ox = area.x + area.width / 2 - ((box.minX + box.maxX) / 2) * fit
   const oy = area.y + area.height / 2 - ((box.minY + box.maxY) / 2) * fit

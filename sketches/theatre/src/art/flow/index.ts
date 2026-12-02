@@ -2,17 +2,14 @@ import { types, type ISheetObject } from '@theatre/core'
 import type { Pt } from '../../tools/geometry'
 import { simplifyLines } from '../../tools/lines'
 import { fbm, noise2 } from '../../tools/noise'
-import { page } from '../../tools/paper'
+import { colorProps, page, pageProps } from '../../tools/paper'
 import { rng } from '../../tools/random'
 import { defineSketch, type Drawing } from '../../tools/sketch'
 import { poissonPoints } from '../../tools/voronoi'
 
 const props = {
-  page: types.compound({
-    size: types.stringLiteral('a4', { a3: 'A3', a4: 'A4', a5: 'A5', letter: 'Letter' }),
-    landscape: types.boolean(false),
-    margin: types.number(15, { range: [0, 50] }), // mm
-  }),
+  page: pageProps(),
+  colors: colorProps(),
   seed: types.number(1, { range: [0, 9999], nudgeMultiplier: 1 }),
   field: types.compound({
     scale: types.number(90, { range: [20, 400] }), // mm per noise feature
@@ -75,7 +72,7 @@ class PointHash {
 }
 
 function draw(v: Values): Drawing {
-  const { width, height, area } = page(v.page.size, v.page.landscape, v.page.margin)
+  const { width, height, area } = page(v.page)
   const seed = Math.round(v.seed)
   const n = noise2(seed)
   const inv = 1 / Math.max(1, v.field.scale)

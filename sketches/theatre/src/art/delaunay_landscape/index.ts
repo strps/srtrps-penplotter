@@ -3,18 +3,15 @@ import { Delaunay } from 'd3-delaunay'
 import { rad, type Pt, type Seg } from '../../tools/geometry'
 import { hatch, spacingForTone } from '../../tools/hatching'
 import { noise3 } from '../../tools/noise'
-import { page } from '../../tools/paper'
+import { colorProps, page, pageProps } from '../../tools/paper'
 import { camera, fitToArea, hiddenLineRender, project, type Vec3 } from '../../tools/projection'
 import { rng } from '../../tools/random'
 import { poissonPoints } from '../../tools/voronoi'
 import { defineSketch, type Drawing } from '../../tools/sketch'
 
 const props = {
-  page: types.compound({
-    size: types.stringLiteral('a4', { a3: 'A3', a4: 'A4', a5: 'A5', letter: 'Letter' }),
-    landscape: types.boolean(false),
-    margin: types.number(15, { range: [0, 50] }), // mm
-  }),
+  page: pageProps(),
+  colors: colorProps(),
   seed: types.number(1, { range: [0, 9999], nudgeMultiplier: 1 }),
   terrain: types.compound({
     spacing: types.number(9, { range: [4, 20] }), // mm between mesh points
@@ -41,7 +38,7 @@ const props = {
 type Values = ISheetObject<typeof props>['value']
 
 function draw(v: Values): Drawing {
-  const { width, height, area } = page(v.page.size, v.page.landscape, v.page.margin)
+  const { width, height, area } = page(v.page)
   const seed = Math.round(v.seed)
   const rand = rng(`landscape:${seed}`)
   const sp = v.terrain.spacing

@@ -3,17 +3,14 @@ import { Delaunay } from 'd3-delaunay'
 import type { Pt } from '../../tools/geometry'
 import { contourLines, simplifyLines } from '../../tools/lines'
 import { noise2, sampleGrid } from '../../tools/noise'
-import { page } from '../../tools/paper'
+import { colorProps, page, pageProps } from '../../tools/paper'
 import { rng } from '../../tools/random'
 import { defineSketch, type DrawContext, type Drawing } from '../../tools/sketch'
 import { poissonPoints } from '../../tools/voronoi'
 
 const props = {
-  page: types.compound({
-    size: types.stringLiteral('a4', { a3: 'A3', a4: 'A4', a5: 'A5', letter: 'Letter' }),
-    landscape: types.boolean(false),
-    margin: types.number(15, { range: [0, 50] }), // mm
-  }),
+  page: pageProps(),
+  colors: colorProps(),
   seed: types.number(1, { range: [0, 9999], nudgeMultiplier: 1 }),
   seeds: types.compound({
     minDist: types.number(38, { range: [15, 120] }), // mm between seed points
@@ -31,7 +28,7 @@ const props = {
 type Values = ISheetObject<typeof props>['value']
 
 function draw(v: Values, ctx: DrawContext): Drawing {
-  const { width, height, area } = page(v.page.size, v.page.landscape, v.page.margin)
+  const { width, height, area } = page(v.page)
   const seed = Math.round(v.seed)
   const base = poissonPoints(area, Math.max(8, v.seeds.minDist), undefined, undefined, rng(`vi:${seed}`))
   const dir = rng(`vi-dir:${seed}`)

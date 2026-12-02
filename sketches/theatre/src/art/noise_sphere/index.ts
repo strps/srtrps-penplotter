@@ -3,16 +3,13 @@ import { mat4, vec3 } from 'gl-matrix'
 import { rad, type Pt, type Seg } from '../../tools/geometry'
 import { hatch, spacingForTone } from '../../tools/hatching'
 import { noise3 } from '../../tools/noise'
-import { page } from '../../tools/paper'
+import { colorProps, page, pageProps } from '../../tools/paper'
 import { camera, fitToArea, hiddenLineRender, isFrontFacing, project, type Vec3 } from '../../tools/projection'
 import { defineSketch, type Drawing } from '../../tools/sketch'
 
 const props = {
-  page: types.compound({
-    size: types.stringLiteral('a4', { a3: 'A3', a4: 'A4', a5: 'A5', letter: 'Letter' }),
-    landscape: types.boolean(false),
-    margin: types.number(15, { range: [0, 50] }), // mm
-  }),
+  page: pageProps(),
+  colors: colorProps(),
   seed: types.number(1, { range: [0, 9999], nudgeMultiplier: 1 }),
   shape: types.compound({
     kind: types.stringLiteral('sphere', { sphere: 'Sphere', torus: 'Torus' }),
@@ -49,7 +46,7 @@ type Values = ISheetObject<typeof props>['value']
 const R = 100 // base radius in world units
 
 function draw(v: Values): Drawing {
-  const { width, height, area } = page(v.page.size, v.page.landscape, v.page.margin)
+  const { width, height, area } = page(v.page)
   const seed = Math.round(v.seed)
   const n3 = noise3(seed)
   const nu = Math.round(v.shape.segments)

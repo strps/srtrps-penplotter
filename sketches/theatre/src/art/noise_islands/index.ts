@@ -3,16 +3,13 @@ import { clipLinesOutside, offset, union, type Poly } from '../../tools/clip'
 import type { Pt } from '../../tools/geometry'
 import { contourLines, simplifyLines } from '../../tools/lines'
 import { noise3, sampleGrid } from '../../tools/noise'
-import { page } from '../../tools/paper'
+import { colorProps, page, pageProps } from '../../tools/paper'
 import { camera, fitToArea, project } from '../../tools/projection'
 import { defineSketch, type DrawContext, type Drawing } from '../../tools/sketch'
 
 const props = {
-  page: types.compound({
-    size: types.stringLiteral('a4', { a3: 'A3', a4: 'A4', a5: 'A5', letter: 'Letter' }),
-    landscape: types.boolean(false),
-    margin: types.number(15, { range: [0, 50] }), // mm
-  }),
+  page: pageProps(),
+  colors: colorProps(),
   seed: types.number(1, { range: [0, 9999], nudgeMultiplier: 1 }),
   terrain: types.compound({
     frequency: types.number(1.6, { range: [0.4, 5] }), // noise features across the island field
@@ -51,7 +48,7 @@ const area2 = (r: Pt[]) => {
 }
 
 function draw(v: Values, ctx: DrawContext): Drawing {
-  const { width, height, area } = page(v.page.size, v.page.landscape, v.page.margin)
+  const { width, height, area } = page(v.page)
   const n3 = noise3(Math.round(v.seed))
   const res = Math.round(v.terrain.resolution)
   const K = Math.round(v.terraces.levels)

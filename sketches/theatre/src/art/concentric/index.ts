@@ -3,17 +3,14 @@ import type { Pt } from '../../tools/geometry'
 import { offset } from '../../tools/clip'
 import { simplifyLines } from '../../tools/lines'
 import { noise2 } from '../../tools/noise'
-import { page } from '../../tools/paper'
+import { colorProps, page, pageProps } from '../../tools/paper'
 import { rng } from '../../tools/random'
 import { defineSketch, type Drawing } from '../../tools/sketch'
 import { poissonPoints, voronoiCells } from '../../tools/voronoi'
 
 const props = {
-  page: types.compound({
-    size: types.stringLiteral('a4', { a3: 'A3', a4: 'A4', a5: 'A5', letter: 'Letter' }),
-    landscape: types.boolean(false),
-    margin: types.number(15, { range: [0, 50] }), // mm
-  }),
+  page: pageProps(),
+  colors: colorProps(),
   seed: types.number(1, { range: [0, 9999], nudgeMultiplier: 1 }),
   cells: types.compound({
     minDist: types.number(16, { range: [6, 50] }), // mm between cell sites
@@ -39,7 +36,7 @@ const signedArea = (p: Pt[]) => {
 }
 
 function draw(v: Values): Drawing {
-  const { width, height, area } = page(v.page.size, v.page.landscape, v.page.margin)
+  const { width, height, area } = page(v.page)
   const seed = Math.round(v.seed)
   const n = noise2(seed)
   const minD = Math.max(3, v.cells.minDist)

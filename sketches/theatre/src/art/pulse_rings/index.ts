@@ -1,17 +1,14 @@
 import { types, type ISheetObject } from '@theatre/core'
 import { clipLines, union, type Poly } from '../../tools/clip'
 import type { Pt } from '../../tools/geometry'
-import { page } from '../../tools/paper'
+import { colorProps, page, pageProps } from '../../tools/paper'
 import { rng } from '../../tools/random'
 import { defineSketch, type DrawContext, type Drawing } from '../../tools/sketch'
 import { poissonPoints } from '../../tools/voronoi'
 
 const props = {
-  page: types.compound({
-    size: types.stringLiteral('a4', { a3: 'A3', a4: 'A4', a5: 'A5', letter: 'Letter' }),
-    landscape: types.boolean(false),
-    margin: types.number(15, { range: [0, 50] }), // mm
-  }),
+  page: pageProps(),
+  colors: colorProps(),
   seed: types.number(1, { range: [0, 9999], nudgeMultiplier: 1 }),
   centres: types.compound({
     minDist: types.number(45, { range: [20, 120] }), // mm between possible ring centres
@@ -53,7 +50,7 @@ function annulus([cx, cy]: Pt, r: number, gap: number): Poly[] {
 }
 
 function draw(v: Values, ctx: DrawContext): Drawing {
-  const { width, height, area } = page(v.page.size, v.page.landscape, v.page.margin)
+  const { width, height, area } = page(v.page)
   const seed = Math.round(v.seed)
   const centres = poissonPoints(area, Math.max(10, v.centres.minDist), undefined, undefined, rng(`pr:${seed}`))
   if (centres.length === 0) return { width, height, lines: [] }

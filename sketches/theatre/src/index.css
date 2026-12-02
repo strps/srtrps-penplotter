@@ -70,3 +70,76 @@ canvas {
   opacity: 0.45;
   cursor: default;
 }
+
+/* offline export options, floating under the toolbar */
+.export-panel {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(20, 20, 24, 0.95);
+  color: #ddd;
+}
+
+.export-panel .head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.export-panel label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.export-panel input[type='number'] {
+  width: 70px;
+  font: inherit;
+  background: #33333a;
+  color: inherit;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+
+.export-panel fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid #3a3a42;
+  border-radius: 6px;
+  margin: 0;
+  padding: 6px 8px 8px;
+}
+
+.export-panel button,
+.export-panel select {
+  font: inherit;
+  padding: 3px 10px;
+  border: 1px solid #444;
+  border-radius: 5px;
+  background: #33333a;
+  color: inherit;
+  cursor: pointer;
+}
+
+.export-panel button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.export-panel small {
+  color: #999;
+}
+
+.export-panel .error {
+  color: #f88;
+}
