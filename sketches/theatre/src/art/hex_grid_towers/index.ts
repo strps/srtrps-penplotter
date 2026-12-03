@@ -12,7 +12,7 @@ const wave = (
   types.compound({
     base: types.number(d.base, { range }),
     amp: types.number(d.amp, { range: [0, range[1]] }),
-    freq: types.number(d.freq, { range: [0, 5] }), // cycles from centre to board edge
+    freq: types.number(d.freq), // cycles from centre to board edge; unbounded
     phase: types.number(d.phase, { range: [-360, 360] }), // degrees
     angle: types.number(d.angle, { range: [-180, 180] }), // wave direction, degrees
     radial: types.boolean(d.radial), // ripple out from the centre, else a linear wave through it
@@ -198,4 +198,4 @@ function draw(v: Values): Drawing {
   return { width, height, lines }
 }
 
-export default defineSketch({ id: 'hex_grid', title: 'Hex grid', props, draw })
+export default defineSketch({ id: 'hex_grid_towers', title: 'Hex grid towers', props, draw })

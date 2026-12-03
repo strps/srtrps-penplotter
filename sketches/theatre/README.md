@@ -25,7 +25,7 @@ theatre/
     │   ├── converter.ts   # client for the svg2gcode API
     │   └── theatre.ts     # Theatre.js project
     ├── art/            # one folder per sketch: index.ts + README.md article
-    │   ├── hex_grid/ topo/ flow/ stained_glass/ concentric/ circle_pack/
+    │   ├── hex_grid_towers/ topo/ flow/ stained_glass/ concentric/ circle_pack/
     │   └── voronoi_isolines/ delaunay_landscape/ noise_sphere/ pulse_rings/
     │       noise_islands/ sound_terrain/ spectrum_voronoi/
     ├── smoke.ts        # headless test of every sketch (pnpm smoke)
@@ -38,7 +38,7 @@ Same rule as `vsketch/`: if two sketches need it, it goes in `tools/`.
 
 Each sketch has an article (how it works, parameters, plotting notes, variations).
 
-- Hex grid (`src/art/hex_grid`, the reference sketch, no article): hexagonal tiles with hidden-line removal.
+- Hex grid towers (`src/art/hex_grid_towers`, the reference sketch, no article): hexagonal tiles with hidden-line removal.
 - [Topographic drift](src/art/topo/README.md): breathing noise contour lines, every Nth level doubled.
 - [Spaced flow field](src/art/flow/README.md): noise-driven streamlines that keep their distance.
 - [Voronoi stained glass](src/art/stained_glass/README.md): leaded Voronoi cells, each hatched by local noise.
