@@ -36,4 +36,4 @@ ADRs: docs/adr/README.md (long-lived decisions; read the index, open an ADR only
 ## Blocked
 - none
 ## Suggested for CLAUDE.md
-- `pnpm -C sketches/theatre smoke` draws every registered sketch headlessly (determinism, bounds, timing)
+- `pnpm smoke` draws every registered sketch headlessly (determinism, bounds, timing)
